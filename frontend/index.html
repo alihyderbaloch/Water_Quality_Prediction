@@ -1,0 +1,74 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Water Quality AI | Model Comparison</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="navbar">
+        <div class="logo">💧 AquaAI</div>
+        <span class="nav-label">MACHINE LEARNING RESEARCH PROJECT</span>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-text">
+            <span class="eyebrow">AI-POWERED WATER ANALYSIS</span>
+            <h1>Water Quality<br /><span>Intelligence.</span></h1>
+            <p>Compare four machine learning models using real-time predictions from our deployed Hugging Face API.</p>
+          </div>
+
+          <div id="scene-container" class="scene-container">
+            <div class="scene-label">3D MODEL VISUALIZATION</div>
+          </div>
+        </section>
+
+        <section class="comparison">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">LIVE MODEL COMPARISON</span>
+              <h2>Analyze a Water Sample</h2>
+            </div>
+            <span class="live-status">● API INTEGRATION</span>
+          </div>
+
+          <div class="dashboard">
+            <div class="input-panel">
+              <h3>Water Quality Parameters</h3>
+              <p>Enter the nine measurements of your water sample.</p>
+
+              <form id="water-form">
+                <div id="input-grid" class="input-grid"></div>
+                <button type="submit" id="predict-button">
+                  Compare All Models →
+                </button>
+              </form>
+            </div>
+
+            <div class="results-panel">
+              <h3>Prediction Results</h3>
+              <p>Live results from your four deployed models.</p>
+
+              <div id="results">
+                <div class="empty-state">
+                  <span>💧</span>
+                  <p>Your model predictions will appear here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          Educational ML project · Water Potability Prediction
+          <p>Predictions are not a certified drinking-water safety test.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
