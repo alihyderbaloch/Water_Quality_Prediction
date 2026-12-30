@@ -170,3 +170,119 @@ main { width: min(1320px, 87%); margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ADVANCED EXPERIMENT DASHBOARD */
+
+.advanced-panel,
+.advanced-table-panel {
+  margin-bottom: 18px;
+}
+
+.advanced-chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.advanced-chart-controls label {
+  color: #a8bdc9;
+  font-size: 11px;
+}
+
+.advanced-chart-controls select {
+  min-width: 150px;
+  padding: 10px 13px;
+  border: 1px solid #244254;
+  border-radius: 5px;
+  background: #081724;
+  color: #e6f7fc;
+  font: inherit;
+  font-size: 11px;
+}
+
+.chart-heading,
+.chart-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.chart-heading {
+  margin-bottom: 22px;
+  color: #7fa1b1;
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.chart-row {
+  margin-bottom: 21px;
+}
+
+.chart-label {
+  margin-bottom: 8px;
+  color: #a8bdc9;
+  font-size: 10px;
+}
+
+.chart-label strong {
+  color: #bcecf1;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.chart-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #1a3040;
+}
+
+.chart-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #238da9, #4bbbd0);
+  transition: width .5s ease;
+}
+
+.chart-fill.chart-winner {
+  background: linear-gradient(90deg, #39c6b3, #72e4ef);
+}
+
+.advanced-table-wrap {
+  margin-top: 22px;
+}
+
+.advanced-table-wrap .model-table {
+  min-width: 720px;
+}
+
+.advanced-insights {
+  margin-top: 18px;
+}
+
+.advanced-insights h3 {
+  margin: 12px 0 0;
+  color: #bcecf1;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.advanced-insights .panel {
+  min-height: 125px;
+}
+
+@media (max-width: 520px) {
+  .advanced-chart-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .advanced-chart-controls select {
+    width: 100%;
+  }
+}

@@ -265,3 +265,116 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     }
   });
 });
+
+// --------------------------------------------------
+// ADVANCED EXPERIMENT RESULTS
+// --------------------------------------------------
+
+async function loadAdvancedExperiments() {
+  const chart = document.getElementById('advanced-chart');
+  const tableBody = document.getElementById('advanced-table-body');
+  const metricSelect = document.getElementById('advanced-metric');
+
+  if (!chart || !tableBody || !metricSelect) return;
+
+  try {
+    const response = await fetch('/data/advanced_model_comparison.csv');
+
+    if (!response.ok) {
+      throw new Error('Could not load advanced experiment results.');
+    }
+
+    const csv = await response.text();
+    const lines = csv.trim().split(/\r?\n/);
+    const headers = lines[0].split(',');
+
+    const experiments = lines.slice(1).map((line) => {
+      const values = line.split(',');
+      const item = {};
+
+      headers.forEach((header, index) => {
+        item[header.trim()] = values[index]?.trim();
+      });
+
+      return item;
+    });
+
+    function percentage(value) {
+      return (Number(value) * 100).toFixed(2) + '%';
+    }
+
+    tableBody.innerHTML = experiments.map((item) => `
+      <tr>
+        <td>
+          <span class="model-name">${item.Experiment}</span>
+          <span class="model-type">Advanced experiment</span>
+        </td>
+        <td>${percentage(item.Accuracy)}</td>
+        <td>${percentage(item.Precision)}</td>
+        <td>${percentage(item.Recall)}</td>
+        <td>${percentage(item.F1)}</td>
+        <td>${percentage(item.ROC_AUC)}</td>
+      </tr>
+    `).join('');
+
+    const bestAccuracy = [...experiments].sort(
+      (a, b) => Number(b.Accuracy) - Number(a.Accuracy)
+    )[0];
+
+    const bestF1 = [...experiments].sort(
+      (a, b) => Number(b.F1) - Number(a.F1)
+    )[0];
+
+    document.getElementById('advanced-best-accuracy').textContent =
+      `${bestAccuracy.Experiment} · ${percentage(bestAccuracy.Accuracy)}`;
+
+    document.getElementById('advanced-best-f1').textContent =
+      `${bestF1.Experiment} · ${percentage(bestF1.F1)}`;
+
+    function renderChart() {
+      const metric = metricSelect.value;
+
+      const sorted = [...experiments].sort(
+        (a, b) => Number(b[metric]) - Number(a[metric])
+      );
+
+      chart.innerHTML = `
+        <div class="chart-heading">
+          <span>${metric}</span>
+          <span>Higher is better</span>
+        </div>
+        ${sorted.map((item, index) => {
+          const value = Number(item[metric]) * 100;
+
+          return `
+            <div class="chart-row">
+              <div class="chart-label">
+                <span>${item.Experiment}</span>
+                <strong>${value.toFixed(2)}%</strong>
+              </div>
+              <div class="chart-track">
+                <div
+                  class="chart-fill ${index === 0 ? 'chart-winner' : ''}"
+                  style="width: ${Math.max(0, Math.min(value, 100))}%"
+                ></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    metricSelect.addEventListener('change', renderChart);
+    renderChart();
+
+    console.log('Advanced experiments loaded:', experiments.length);
+
+  } catch (error) {
+    console.error('Advanced experiment loading error:', error);
+    chart.textContent = 'Could not load the comparison chart.';
+    tableBody.innerHTML =
+      '<tr><td colspan="6">Experiment results could not be loaded.</td></tr>';
+  }
+}
+
+loadAdvancedExperiments();
