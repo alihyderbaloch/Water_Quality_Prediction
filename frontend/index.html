@@ -1,74 +1,141 @@
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Water Quality AI | Model Comparison</title>
+    <meta name="theme-color" content="#07131f" />
+    <meta name="description" content="AquaSense AI — an interactive water potability research dashboard with live machine-learning predictions and model analysis." />
+    <title>AquaSense AI | Water Intelligence Platform</title>
   </head>
   <body>
     <div id="app">
       <header class="navbar">
-        <div class="logo">💧 AquaAI</div>
-        <span class="nav-label">MACHINE LEARNING RESEARCH PROJECT</span>
+        <a class="brand" href="#overview" aria-label="AquaSense AI home">
+          <span class="brand-mark">A</span>
+          <span>AQUASENSE<span class="brand-light"> AI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#overview">Overview</a>
+          <a href="#prediction">Prediction Lab</a>
+          <a href="#models">Models</a>
+          <a href="#insights">Insights</a>
+        </nav>
+        <a class="nav-cta" href="#prediction"><span class="status-dot"></span> Open Lab</a>
       </header>
 
       <main>
-        <section class="hero">
-          <div class="hero-text">
-            <span class="eyebrow">AI-POWERED WATER ANALYSIS</span>
-            <h1>Water Quality<br /><span>Intelligence.</span></h1>
-            <p>Compare four machine learning models using real-time predictions from our deployed Hugging Face API.</p>
+        <section class="hero" id="overview">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> WATER QUALITY · MACHINE LEARNING</div>
+            <h1>Understand your water.<br /><span>Predict with intelligence.</span></h1>
+            <p class="hero-description">Explore water potability through machine learning. Compare four trained model experiments, inspect dataset patterns, and run a live analysis on your own sample.</p>
+            <div class="hero-actions">
+              <a class="primary-link" href="#prediction">Run a prediction <span>↗</span></a>
+              <a class="text-link" href="#models">Explore model results <span>↓</span></a>
+            </div>
+            <div class="hero-footnote"><span class="pulse-dot"></span> LIVE INFERENCE CONNECTED TO HUGGING FACE</div>
           </div>
-
-          <div id="scene-container" class="scene-container">
-            <div class="scene-label">3D MODEL VISUALIZATION</div>
+          <div class="hero-visual">
+            <div id="scene-container" class="scene-container" aria-label="Animated 3D water visualization">
+              <div class="scene-topline"><span>WATER INTELLIGENCE CORE</span><span>3D / LIVE</span></div>
+              <div class="scene-bottomline"><span>MODEL NETWORK</span><span class="scene-coordinate">09 PARAMETERS · 04 EXPERIMENTS</span></div>
+            </div>
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
           </div>
         </section>
 
-        <section class="comparison">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">LIVE MODEL COMPARISON</span>
-              <h2>Analyze a Water Sample</h2>
-            </div>
-            <span class="live-status">● API INTEGRATION</span>
+        <section class="stat-strip" aria-label="Project dataset summary">
+          <article class="stat-card"><span class="stat-label">DATASET SAMPLES</span><strong>3,276</strong><span class="stat-note">Water quality records</span></article>
+          <article class="stat-card"><span class="stat-label">INPUT FEATURES</span><strong>09</strong><span class="stat-note">Measured water parameters</span></article>
+          <article class="stat-card"><span class="stat-label">MODEL EXPERIMENTS</span><strong>04</strong><span class="stat-note">Two baseline + two paper-inspired</span></article>
+          <article class="stat-card"><span class="stat-label">POTABLE SAMPLES</span><strong>39.0%</strong><span class="stat-note">1,278 of 3,276 records</span></article>
+        </section>
+
+        <section class="section-block prediction-section" id="prediction">
+          <div class="section-intro">
+            <div><div class="eyebrow">01 / INTERACTIVE ANALYSIS</div><h2>Prediction <span>laboratory.</span></h2></div>
+            <p>Enter measurements from a water sample. The deployed models will return their predictions for comparison.</p>
           </div>
-
-          <div class="dashboard">
-            <div class="input-panel">
-              <h3>Water Quality Parameters</h3>
-              <p>Enter the nine measurements of your water sample.</p>
-
+          <div class="lab-layout">
+            <section class="panel input-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">SAMPLE CONFIGURATION</span><h3>Water parameters</h3></div><span class="panel-index">INPUT / 09</span></div>
+              <p class="panel-description">Use numeric values for all nine measurements. Default values are provided as a starting example.</p>
               <form id="water-form">
                 <div id="input-grid" class="input-grid"></div>
-                <button type="submit" id="predict-button">
-                  Compare All Models →
-                </button>
+                <div class="form-footer"><span>All fields are required</span><button type="submit" id="predict-button">Analyze sample <span>↗</span></button></div>
               </form>
-            </div>
-
-            <div class="results-panel">
-              <h3>Prediction Results</h3>
-              <p>Live results from your four deployed models.</p>
-
-              <div id="results">
-                <div class="empty-state">
-                  <span>💧</span>
-                  <p>Your model predictions will appear here.</p>
-                </div>
+            </section>
+            <section class="panel results-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">LIVE MODEL RESPONSE</span><h3>Analysis results</h3></div><span class="connection-state" id="connection-state"><i></i> READY</span></div>
+              <p class="panel-description">Predictions from the connected Hugging Face Space appear here after analysis.</p>
+              <div id="results" aria-live="polite" aria-atomic="false">
+                <div class="result-placeholder"><div class="placeholder-icon">◎</div><strong>Awaiting sample analysis</strong><p>Submit the parameters to compare the model outputs.</p></div>
               </div>
-            </div>
+              <div class="result-disclaimer">Research output only. This is not a certified drinking-water safety test.</div>
+            </section>
           </div>
         </section>
 
-        <footer>
-          Educational ML project · Water Potability Prediction
-          <p>Predictions are not a certified drinking-water safety test.</p>
-        </footer>
-      </main>
-    </div>
+        <section class="section-block models-section" id="models">
+          <div class="section-intro">
+            <div><div class="eyebrow">02 / EXPERIMENTAL PERFORMANCE</div><h2>Four experiments. <span>One comparison.</span></h2></div>
+            <p>Metrics below are read from the project's saved evaluation results. Baseline and paper-inspired experiments used different evaluation protocols.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="model-table">
+              <thead><tr><th>Experiment</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>ROC-AUC</th></tr></thead>
+              <tbody>
+                <tr><td><span class="model-name">Decision Tree</span><span class="model-type">Baseline</span></td><td>59.15%</td><td>47.62%</td><td>46.88%</td><td>47.24%</td><td>—</td></tr>
+                <tr><td><span class="model-name">Random Forest</span><span class="model-type">Baseline</span></td><td>66.67%</td><td>67.50%</td><td>28.13%</td><td>39.71%</td><td>—</td></tr>
+                <tr><td><span class="model-name">Paper 1 · Decision Tree</span><span class="model-type">Paper-inspired approximation</span></td><td>54.12%</td><td>41.70%</td><td>44.14%</td><td>42.88%</td><td>52.32%</td></tr>
+                <tr><td><span class="model-name">Paper 2 · Random Forest</span><span class="model-type">Paper-inspired approximation</span></td><td>57.67%</td><td>58.82%</td><td>49.38%</td><td>53.69%</td><td>62.59%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="metric-note"><span class="note-mark">i</span><p><strong>How to read this:</strong> Random Forest has the highest baseline accuracy, but its potable-class recall is 28.13%. Accuracy alone does not tell the full story. The paper-inspired results are approximations, not exact reproductions of the referenced papers.</p></div>
+        </section>
 
+        <section class="section-block insights-section" id="insights">
+          <div class="section-intro">
+            <div><div class="eyebrow">03 / DATA & MODEL INSIGHTS</div><h2>Look beneath <span>the prediction.</span></h2></div>
+            <p>Explore the dataset composition and the Random Forest model's built-in feature importance.</p>
+          </div>
+          <div class="insight-grid">
+            <article class="panel dataset-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">DATASET PROFILE</span><h3>What the data contains</h3></div><span class="panel-index">3,276 ROWS</span></div>
+              <div class="class-balance">
+                <div class="balance-label"><span>Potable</span><strong>1,278 <small>· 39.0%</small></strong></div>
+                <div class="balance-track"><span class="potable-fill"></span></div>
+                <div class="balance-label"><span>Not potable</span><strong>1,998 <small>· 61.0%</small></strong></div>
+                <div class="balance-track"><span class="not-potable-fill"></span></div>
+              </div>
+              <div class="dataset-facts"><div><span>FEATURES</span><strong>9</strong></div><div><span>MISSING VALUES</span><strong>1,434</strong></div><div><span>FEATURES WITH MISSING DATA</span><strong>3</strong></div></div>
+              <p class="small-note">Missing values occur in pH, Sulfate, and Trihalomethanes. The baseline pipelines use median imputation.</p>
+            </article>
+            <article class="panel importance-panel">
+              <div class="panel-heading"><div><span class="panel-kicker">RANDOM FOREST · BASELINE</span><h3>Feature importance</h3></div><span class="panel-index">MODEL SIGNAL</span></div>
+              <p class="panel-description">Relative impurity-based importance from the trained Random Forest model.</p>
+              <div class="importance-list" id="importance-list">
+                <div class="importance-row"><span>pH</span><div class="importance-track"><i style="width:100%"></i></div><b>13.0%</b></div>
+                <div class="importance-row"><span>Sulfate</span><div class="importance-track"><i style="width:94%"></i></div><b>12.2%</b></div>
+                <div class="importance-row"><span>Hardness</span><div class="importance-track"><i style="width:94%"></i></div><b>12.2%</b></div>
+                <div class="importance-row"><span>Chloramines</span><div class="importance-track"><i style="width:89%"></i></div><b>11.6%</b></div>
+                <div class="importance-row"><span>Solids</span><div class="importance-track"><i style="width:89%"></i></div><b>11.6%</b></div>
+              </div>
+              <p class="small-note">Importance indicates how the model used features during training. It does not show causation or guarantee an individual prediction.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="closing-banner">
+          <div><div class="eyebrow">AQUASENSE AI · RESEARCH PROJECT</div><h2>Better insight starts with better measurement.</h2><p>Explore the models, test sample values, and investigate the limits of predictive water-quality analysis.</p></div>
+          <a href="#prediction" class="primary-link">Open prediction lab <span>↗</span></a>
+        </section>
+      </main>
+
+      <footer class="site-footer"><a class="brand footer-brand" href="#overview"><span class="brand-mark">A</span><span>AQUASENSE<span class="brand-light"> AI</span></span></a><p>Water Potability Prediction · Machine Learning Research</p><p class="footer-warning">Educational use only · Laboratory testing is required to determine drinking-water safety.</p></footer>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

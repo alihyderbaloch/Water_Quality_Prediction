@@ -3,7 +3,6 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// Water quality input fields
 const fields = [
   ['ph', 'pH', 7.0],
   ['hardness', 'Hardness', 200],
@@ -16,151 +15,191 @@ const fields = [
   ['turbidity', 'Turbidity', 3]
 ];
 
-// Generate input fields
+// Build the nine input controls from one shared field list.
 const inputGrid = document.getElementById('input-grid');
-
-inputGrid.innerHTML = fields.map(([id, label, value]) => `
+inputGrid.innerHTML = fields.map(([id, label, value], index) => `
   <div class="field">
-    <label for="${id}">${label}</label>
-    <input id="${id}" type="number" step="any"
-      value="${value}" required />
+    <label for="${id}"><span class="field-number">0${index + 1}</span>${label}</label>
+    <input id="${id}" name="${id}" type="number" step="any" value="${value}" required />
   </div>
 `).join('');
 
-// Three.js scene
+// Lightweight Three.js water visualization: one core, four model nodes, and particles.
 const container = document.getElementById('scene-container');
+let renderer;
+let animationFrame;
 
-const scene = new THREE.Scene();
+if (container && window.matchMedia('(prefers-reduced-motion: reduce)').matches === false) {
+  try {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.set(0, 0.5, 8.5);
 
-const camera = new THREE.PerspectiveCamera(
-  45,
-  container.clientWidth / container.clientHeight,
-  0.1,
-  100
-);
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
 
-camera.position.set(0, 2, 8);
+    scene.add(new THREE.AmbientLight(0x8bdff5, 1.5));
+    const keyLight = new THREE.PointLight(0x31d8f2, 48, 30);
+    keyLight.position.set(-3, 4, 5);
+    scene.add(keyLight);
+    const blueLight = new THREE.PointLight(0x526dff, 30, 25);
+    blueLight.position.set(4, -2, 3);
+    scene.add(blueLight);
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  alpha: true
-});
+    const core = new THREE.Group();
+    scene.add(core);
+    const water = new THREE.Mesh(
+      new THREE.SphereGeometry(1.22, 40, 32),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x159fbd,
+        metalness: 0.18,
+        roughness: 0.12,
+        transmission: 0.22,
+        thickness: 1.1,
+        transparent: true,
+        opacity: 0.88,
+        emissive: 0x063c60,
+        emissiveIntensity: 0.6
+      })
+    );
+    core.add(water);
 
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const wire = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.29, 2),
+      new THREE.MeshBasicMaterial({ color: 0x76edff, wireframe: true, transparent: true, opacity: 0.16 })
+    );
+    core.add(wire);
 
-container.appendChild(renderer.domElement);
+    const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x4adcf2, transparent: true, opacity: 0.42 });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.008, 8, 120), ringMaterial);
+    ring.rotation.x = 1.15;
+    core.add(ring);
+    const ringTwo = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.006, 8, 120), new THREE.MeshBasicMaterial({ color: 0x718bff, transparent: true, opacity: 0.32 }));
+    ringTwo.rotation.set(0.3, 0.6, 0.9);
+    core.add(ringTwo);
 
-// Camera controls
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 1;
+    const nodeColors = [0x52e4ef, 0x7389ff, 0x39c6a4, 0xb18cff];
+    const nodes = nodeColors.map((color, index) => {
+      const angle = (index / 4) * Math.PI * 2;
+      const node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 16, 12),
+        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.85, roughness: 0.25 })
+      );
+      node.position.set(Math.cos(angle) * 2.15, Math.sin(angle) * 0.9, Math.sin(angle) * 0.55);
+      node.userData.baseY = node.position.y;
+      core.add(node);
+      return node;
+    });
 
-// Lighting
-scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+    const particleCount = 180;
+    const particlePositions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i += 1) {
+      const radius = 2.5 + Math.random() * 2.2;
+      const angle = Math.random() * Math.PI * 2;
+      particlePositions[i * 3] = Math.cos(angle) * radius;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 4.8;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 2.4;
+    }
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particles = new THREE.Points(particleGeometry, new THREE.PointsMaterial({ color: 0x78dff2, size: 0.018, transparent: true, opacity: 0.65 }));
+    scene.add(particles);
 
-const light = new THREE.PointLight(0x45dfff, 35);
-light.position.set(3, 4, 5);
-scene.add(light);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.enableZoom = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
 
-// Create two 3D model spheres
-function createModel(x, color, label) {
-  const geometry = new THREE.IcosahedronGeometry(1, 2);
+    const clock = new THREE.Clock();
+    function resizeScene() {
+      const width = Math.max(container.clientWidth, 1);
+      const height = Math.max(container.clientHeight, 1);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+    window.addEventListener('resize', resizeScene);
 
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: 0.25,
-    metalness: 0.5,
-    roughness: 0.25,
-    wireframe: false
-  });
+    function animate() {
+      animationFrame = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      water.scale.setScalar(1 + Math.sin(elapsed * 1.1) * 0.018);
+      wire.rotation.y -= 0.0018;
+      ring.rotation.z += 0.0015;
+      ringTwo.rotation.y -= 0.001;
+      nodes.forEach((node, index) => {
+        node.position.y = node.userData.baseY + Math.sin(elapsed * 1.4 + index) * 0.035;
+      });
+      particles.rotation.y += 0.00035;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
 
-  const sphere = new THREE.Mesh(geometry, material);
-  sphere.position.x = x;
-  scene.add(sphere);
-
-  const edges = new THREE.EdgesGeometry(geometry);
-  const line = new THREE.LineSegments(
-    edges,
-    new THREE.LineBasicMaterial({ color: 0xffffff })
-  );
-
-  sphere.add(line);
-
-  return sphere;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(animationFrame);
+      else animate();
+    });
+  } catch (error) {
+    console.warn('3D visualization could not be initialized:', error);
+    container.classList.add('scene-fallback');
+  }
+} else if (container) {
+  container.classList.add('scene-fallback');
 }
 
-const decisionTree = createModel(-1.8, 0x26c6da);
-const randomForest = createModel(1.8, 0x627dff);
-
-// Animation
-function animate() {
-  requestAnimationFrame(animate);
-
-  decisionTree.rotation.y += 0.005;
-  randomForest.rotation.y -= 0.005;
-
-  controls.update();
-  renderer.render(scene, camera);
-}
-
-animate();
-
-// Responsive scene
-window.addEventListener('resize', () => {
-  const width = container.clientWidth;
-  const height = container.clientHeight;
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(width, height);
-});
-
-
-// Hugging Face live API integration
-
+// Keep the current, working Hugging Face Gradio Space integration.
 let gradioClient = null;
-
 async function getGradioClient() {
   if (!gradioClient) {
-    gradioClient = await Client.connect(
-      'alihyder7/water-quality-prediction'
-    );
+    gradioClient = await Client.connect('alihyder7/water-quality-prediction');
   }
-
   return gradioClient;
 }
 
-document.getElementById('water-form').addEventListener('submit', async (event) => {
+const form = document.getElementById('water-form');
+const predictButton = document.getElementById('predict-button');
+const results = document.getElementById('results');
+const connectionState = document.getElementById('connection-state');
+
+function setConnectionState(label, state = 'ready') {
+  connectionState.className = `connection-state ${state}`;
+  connectionState.innerHTML = `<i></i> ${label}`;
+}
+
+function showError(message) {
+  results.replaceChildren();
+  const error = document.createElement('div');
+  error.className = 'result-error';
+  const title = document.createElement('strong');
+  title.textContent = 'Analysis could not be completed';
+  const detail = document.createElement('p');
+  detail.textContent = message;
+  error.append(title, detail);
+  results.append(error);
+}
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (!form.reportValidity()) return;
 
-  const button = document.getElementById('predict-button');
-  const results = document.getElementById('results');
-
-  button.disabled = true;
-  button.textContent = 'Analyzing water sample...';
-
-  results.innerHTML = '<div class="empty-state">Connecting to Hugging Face API...</div>';
+  predictButton.disabled = true;
+  predictButton.innerHTML = '<span class="button-spinner"></span> Analyzing sample...';
+  setConnectionState('CONNECTING', 'loading');
+  results.innerHTML = '<div class="result-placeholder loading-placeholder"><div class="placeholder-icon">◌</div><strong>Running model predictions</strong><p>Connecting to the deployed inference service...</p></div>';
 
   try {
-    // Read all nine input values
-    const values = fields.map(([id]) => {
-      const value = Number(document.getElementById(id).value);
+    const values = fields.map(([id]) => Number(document.getElementById(id).value));
+    if (values.some((value) => !Number.isFinite(value))) {
+      throw new Error('Please enter a valid number in every parameter field.');
+    }
 
-      if (!Number.isFinite(value)) {
-        throw new Error(`Please enter a valid value for ${id}.`);
-      }
-
-      return value;
-    });
-
-    // Connect to deployed Hugging Face Space
     const client = await getGradioClient();
-
-    // Call the actual deployed prediction function
     const response = await client.predict('/predict_water', {
       ph: values[0],
       hardness: values[1],
@@ -173,57 +212,56 @@ document.getElementById('water-form').addEventListener('submit', async (event) =
       turbidity: values[8]
     });
 
-    // Extract predictions and warning
-    const predictionTable = response.data[0];
-    const warning = response.data[1];
+    const predictionTable = response?.data?.[0];
+    const rows = Array.isArray(predictionTable?.data) ? predictionTable.data : [];
+    const warning = response?.data?.[1];
+    if (!rows.length) throw new Error('The prediction service returned an unexpected response. Please try again.');
 
-    const rows = predictionTable.data;
-
-    results.innerHTML = '';
+    results.replaceChildren();
+    const resultGrid = document.createElement('div');
+    resultGrid.className = 'live-result-grid';
 
     rows.forEach((row) => {
-      const card = document.createElement('div');
-      card.className = 'result-card';
-
-      const model = document.createElement('strong');
-      model.textContent = row[0];
-
-      const prediction = document.createElement('span');
-      prediction.textContent = row[2];
-
+      const valuesInRow = Array.isArray(row) ? row : Object.values(row ?? {});
+      const card = document.createElement('article');
+      card.className = 'live-result-card';
+      const model = document.createElement('span');
+      model.className = 'live-model-name';
+      model.textContent = String(valuesInRow[0] ?? 'Model');
+      const prediction = document.createElement('strong');
+      prediction.className = 'live-prediction';
+      prediction.textContent = String(valuesInRow[2] ?? valuesInRow[1] ?? 'No prediction');
       const method = document.createElement('p');
-      method.textContent = row[3];
-      method.style.color = '#9aafc4';
-      method.style.fontSize = '12px';
-      method.style.marginTop = '8px';
-
+      method.textContent = String(valuesInRow[3] ?? '');
       card.append(model, prediction, method);
-      results.appendChild(card);
+      resultGrid.append(card);
     });
+    results.append(resultGrid);
 
-    const note = document.createElement('p');
-    note.textContent = warning;
-    note.style.color = '#e6b85c';
-    note.style.fontSize = '12px';
-    note.style.marginTop = '15px';
-
-    results.appendChild(note);
-
+    if (warning) {
+      const note = document.createElement('p');
+      note.className = 'api-warning';
+      note.textContent = String(warning);
+      results.append(note);
+    }
+    setConnectionState('INFERENCE COMPLETE', 'success');
   } catch (error) {
     console.error('Prediction error:', error);
-
-    results.innerHTML = '';
-
-    const message = document.createElement('p');
-    message.className = 'error';
-    message.textContent =
-      'API Error: ' + error.message +
-      '. Please check whether your Hugging Face Space is running.';
-
-    results.appendChild(message);
-
+    setConnectionState('SERVICE ISSUE', 'error');
+    showError(error.message || 'An unexpected error occurred.');
   } finally {
-    button.disabled = false;
-    button.textContent = 'Compare All Models →';
+    predictButton.disabled = false;
+    predictButton.innerHTML = 'Analyze sample <span>↗</span>';
   }
+});
+
+// Smooth in-page navigation without adding another dependency.
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 });
